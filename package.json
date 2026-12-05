@@ -35,7 +35,7 @@
     "hexo-theme-fluid": "1.9.9"
   },
   "devDependencies": {
-    "hexo-front-matter": "4.2.1",
+    "hexo-front-matter": "5.0.0",
     "htmlparser2": "9.1.0",
     "linkedom": "0.18.12"
   }
