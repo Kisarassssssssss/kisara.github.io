@@ -135,8 +135,11 @@ svg { display: block; flex: none; }
   mask-image: radial-gradient(ellipse min(31vw, 445px) 33% at 50% 43%, transparent 38%, #000 85%);
 }
 .wave-scene canvas { width: 100%; height: 100%; display: block; }
+.hero .wave-scene canvas {
+  mask-image: linear-gradient(transparent, #000 17%, #000 86%, transparent);
+}
 .wave-scene:not(.painted) {
-  background: url('/img/wave-rest.svg') center / 100% 100% no-repeat;
+  background: url('/img/wave-rest.svg?v=2') center / 100% 100% no-repeat;
 }
 .wave-controls, .descend {
   position: absolute;
