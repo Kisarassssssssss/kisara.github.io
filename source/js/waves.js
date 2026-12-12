@@ -11,7 +11,7 @@
   const toggle = document.querySelector('[data-wave-toggle]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const contrast = matchMedia('(forced-colors: active)');
-  const pointer = { x: 0, y: 0, power: 0, active: false };
+  const pointer = { x: 0, y: 0, targetX: 0, targetY: 0, power: 0, active: false };
   const tau = Math.PI * 2;
   const clamp = value => Math.min(1, Math.max(0, value));
   const { sin, cos } = Math;
@@ -28,8 +28,10 @@
     canvas.height = Math.round(height * scale);
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     landscape = clamp((width / height - .7) / 1.4);
-    columns = Math.min(490, Math.ceil(width / (compact ? 4.4 : 3.35)));
-    rows = compact ? 30 : width < 700 ? 49 : 72;
+    const spacing = compact ? 4.4 : 2.8 + .5 * landscape;
+    // Even a narrow portrait screen needs enough samples across a crest.
+    columns = Math.min(640, Math.max(compact ? 70 : 142, Math.ceil(width / spacing)));
+    rows = compact ? 30 : width < 700 ? 63 : 90;
 
     // A stable seed keeps the airy spray in place while scrolling or resizing.
     let seed = 1425;
@@ -37,25 +39,35 @@
       seed = Math.imul(1664525, seed) + 1013904223 >>> 0;
       return seed / 4294967296;
     };
-    dust = Array.from({ length: Math.floor(width * (compact ? .22 : 1.36)) }, () => ({
+    dust = Array.from({ length: Math.floor(width * (compact ? .22 : 1.85)) }, () => ({
       u: random(), z: random(), drift: random() * tau,
-      spread: (random() + random() + random() - 1.5) * .46,
+      spread: (random() + random() + random() - 1.5) * .59,
       size: .38 + random() ** 5 * 1.54
     }));
     redraw();
   }
 
-  // A bend at each side keeps a quiet, white space behind the wordmark.
+  // Keep the centre and thickness independent. A travelling crest bunches
+  // nearby strands while the rest of the sheet stays spread out.
   function surface(u, z, phase, scroll) {
-    const turn = u * 7.6 + .32 * sin(phase) + scroll * 2.25;
-    const depth = .5 + .5 * cos(turn - z * 6);
-    const bend = cos((u - .47) * 6.45 + .6 * (z - .5) + .24 * sin(phase + z) + .55 * scroll);
-    const twist = (z - .5) * (.1 + .29 * sin(9.4 * u + phase * .72 + scroll * 3.5));
-    const crest = .076 * sin(12.8 * u - 1.9 * z + phase) + .056 * cos(turn + z * 3.6 - phase);
-    // Flatten the projection on portrait screens without stretching the dots.
-    const y = .66 - landscape * .065 + (.102 + landscape * .106) * bend
-      + (twist + crest) * (.65 + .35 * landscape) - scroll * (.04 + .11 * depth);
-    return { y, depth };
+    const bend = cos((u - .49) * 6.3 + .23 * sin(phase) + .54 * scroll);
+    const sweep = (u - .5) * (7 + 2.4 * landscape) + 4.7 - phase + scroll * 2.7;
+    const motion = .35 + .65 * landscape;
+    const centre = .615 - .05 * landscape + (.105 + .086 * landscape) * bend
+      + motion * (.046 * sin(9 * u + phase * .71) + .024 * cos(12.6 * u - phase)) - .097 * scroll;
+    const breadth = .385 + .128 * landscape + .086 * sin(sweep + .4) - .063 * bend;
+    // The maximum rate of change of the fold along z is below one. A
+    // crest can become dense without reversing the order of two strands.
+    const fold = .132 * sin(tau * z - sweep) + .031 * cos(4 * z + 7.2 * u + phase);
+    return centre + breadth * (z - .5 + fold) * (compact ? .65 : 1);
+  }
+
+  function lift(x, y, radius) {
+    const dx = (x - pointer.x) / radius;
+    const dy = (y - pointer.y) / radius;
+    const falloff = 1 - dx * dx - dy * dy;
+    // Zero slope at the pointer, and zero slope and curvature at the rim.
+    return falloff > 0 ? radius * .125 * pointer.power * falloff ** 3 : 0;
   }
 
   function paint() {
@@ -65,53 +77,63 @@
     const scroll = position * (compact ? .36 : 1);
     const palette = dark ? ['#418cff', '#499eff', '#52ceff', '#aedfff']
       : ['#1249e8', '#0079ff', '#12b8ff', '#68ccff'];
-    const radius = width < 700 ? 86 : 140;
+    const radius = Math.min(270, Math.max(138, width * .16));
     const paper = compact ? .52 : 1;
     ctx.clearRect(0, 0, width, height);
 
-    // Interpolate between control points to keep trigonometry off the inner loop.
-    const steps = width < 700 ? 32 : 46;
+    // Uniform cubic B-splines keep position, slope and curvature continuous.
+    // Sample past both edges so the outer spans have the same neighbours.
+    const steps = width < 700 ? 32 : 44;
     for (let row = 0; row < rows; row++) {
       const z = row / (rows - 1);
-      const hue = clamp(.36 + .37 * cos(z * 5 + .45) + .14 * sin(z * 20 + phase));
+      const hue = clamp(.43 + .39 * cos(z * 5 + .45) + .12 * sin(z * 20));
       ctx.fillStyle = palette[Math.floor(hue * 3.99)];
-      const flow = ((time * (2.4 + z * 3.5) + row * .18 + scroll * 16) % 1);
-      const opacity = (.38 + .44 * sin(z * Math.PI)) * (.84 + .16 * sin(row * 17.7));
-      let a = surface(0, z, phase, scroll);
+      // The relative phase between rows stays bounded, even after a long
+      // idle period. Otherwise the grid periodically aligns in vertical bars.
+      const flow = (time * 3.6 + row * .29 + 1.2 * sin(phase + z * 8) + scroll * 12 + 2) % 1;
+      const depth = .5 + .5 * cos(z * 5 - 3.65);
+      const rim = sin(Math.PI * z);
+      const size = (.56 + .59 * depth) * Math.min(.83 + .17 * landscape, width / (columns * 3.12));
+      const round = size > .91;
+      ctx.globalAlpha = (.34 + .47 * depth) * (.22 + .78 * Math.sqrt(rim)) * paper;
+      if (round) ctx.beginPath();
+      let prev = surface(-1 / steps, z, phase, scroll);
+      let start = surface(0, z, phase, scroll);
+      let end = surface(1 / steps, z, phase, scroll);
       for (let step = 1, column = 0; step <= steps; step++) {
-        const b = surface(step / steps, z, phase, scroll);
-        const depth = a.depth;
-        const size = (.48 + depth * .72) * (width < 700 ? .89 : 1);
-        const fade = clamp((1.015 - a.y) * 8);
-        const round = size > .88;
-        ctx.globalAlpha = opacity * (.5 + .5 * depth) * fade * paper;
-        if (round) ctx.beginPath();
+        const next = surface((step + 1) / steps, z, phase, scroll);
+        const origin = (prev + 4 * start + end) / 6;
+        const slope = (end - prev) / 2;
+        const quad = (prev - 2 * start + end) / 2;
+        const cubic = (next - prev + 3 * (start - end)) / 6;
         for (; column + flow < step * columns / steps; column++) {
           const u = (column + flow) / columns;
-          const blend = u * steps - step + 1;
+          const t = u * steps - step + 1;
           const x = u * width;
-          let y = (a.y + (b.y - a.y) * blend) * height;
+          let y = (origin + t * (slope + t * (quad + t * cubic))) * height;
           if (pointer.power > .01 && Math.abs(x - pointer.x) < radius) {
-            const distance = Math.hypot(x - pointer.x, y - pointer.y) / radius;
-            if (distance < 1) y -= pointer.power * (1 - distance) ** 2 * 42 * (.3 + depth);
+            y -= lift(x, y, radius);
           }
           if (round) {
             ctx.moveTo(x + size, y);
             ctx.arc(x, y, size, 0, tau);
           } else {
-            ctx.fillRect(x - size, y - size, size * 1.8, size * 1.8);
+            ctx.fillRect(x - size * .9, y - size * .9, size * 1.8, size * 1.8);
           }
         }
-        if (round) ctx.fill();
-        a = b;
+        prev = start;
+        start = end;
+        end = next;
       }
+      if (round) ctx.fill();
     }
 
     ctx.fillStyle = dark ? '#93d7ff' : '#237aff';
     for (const mote of dust) {
-      const { y } = surface(mote.u, mote.z, phase, scroll);
+      const y = surface(mote.u, mote.z, phase, scroll);
       const x = width * mote.u + 6 * sin(phase * 2 + mote.drift);
-      const py = (y + mote.spread) * height + 7 * cos(phase + mote.drift);
+      let py = (y + mote.spread) * height + 7 * cos(phase + mote.drift);
+      if (pointer.power > .01) py -= lift(x, py, radius) * .65;
       const distance = Math.abs(mote.u - .5);
       const clear = clamp(distance * 5 + (py / height - .52) * 4);
       ctx.globalAlpha = (.3 + .21 * sin(mote.drift + phase)) * clear * paper;
@@ -135,7 +157,10 @@
       time += elapsed / 1000;
       last = now;
       const ease = 1 - Math.exp(-elapsed / 110);
-      position += (clamp(-scene.getBoundingClientRect().top / height) - position) * ease;
+      const bounds = scene.getBoundingClientRect();
+      position += (clamp(-bounds.top / height) - position) * ease;
+      pointer.x += (pointer.targetX - bounds.left - pointer.x) * ease;
+      pointer.y += (pointer.targetY - bounds.top - pointer.y) * ease;
       pointer.power += (Number(pointer.active) - pointer.power) * ease;
       paint();
     }
@@ -178,9 +203,13 @@
   } else {
     scene.parentElement.addEventListener('pointermove', event => {
       if (event.pointerType === 'touch' || !running()) return;
-      const bounds = scene.getBoundingClientRect();
-      pointer.x = event.clientX - bounds.left;
-      pointer.y = event.clientY - bounds.top;
+      pointer.targetX = event.clientX;
+      pointer.targetY = event.clientY;
+      if (pointer.power < .01) {
+        const bounds = scene.getBoundingClientRect();
+        pointer.x = pointer.targetX - bounds.left;
+        pointer.y = pointer.targetY - bounds.top;
+      }
       pointer.active = true;
     });
     scene.parentElement.addEventListener('pointerleave', () => { pointer.active = false; });

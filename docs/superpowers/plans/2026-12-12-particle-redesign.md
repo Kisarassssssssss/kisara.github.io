@@ -30,4 +30,4 @@
 
 - [x] 在 `themes/kisara/post.ejs`、`source/js/reading.js` 生成标题、目录及进度。检查手机折叠、桌面定位、无章节短文、长公式与表格、评论和前后篇。
 - [x] 核对生成正文和索引。通过 `npm run verify`，在浏览器对照桌面和手机，检查静态回退、主题切换和打印。更新 `README.md` 及相关维护记录。
-- [ ] 审阅暂存改动，提交 PR 到 source。CI 成功后合并并核对 Pages 与 `npm run check:health`。确认线上视觉和 Mac 源码同步。
+- [x] [PR #22](https://github.com/kisara174/kisara174.github.io/pull/22) 构建通过并合并到 source。[Pages 发布](https://github.com/kisara174/kisara174.github.io/actions/runs/48987533265)成功，已核对线上视觉并同步 Mac。巡检 22 项通过，既有的源站证书预警由 [Issue #8](https://github.com/kisara174/kisara174.github.io/issues/8) 跟踪。
