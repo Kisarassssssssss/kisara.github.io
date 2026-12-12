@@ -1,5 +1,18 @@
 # 依赖状态
 
+## 粒子与阅读改版（2026-12-12）
+
+保留现有锁文件和 Node 版本。Hexo、Fluid、EJS 和 linkedom 负责构建。浏览器使用系统字体、原生 Canvas、SVG、对话框和折叠目录。以下根据实际生成文件核对。
+
+| 页面 | 资源 |
+| --- | --- |
+| 全站 | 本站 CSS、K 标记、Fluid 的 utils、color-schema、img-lazyload 和本站 site.js。打开搜索才取 `local-search.xml` |
+| 首页 | waves.js 与三幅由构建器生成的封面 SVG。品牌分享 PNG 只放在元信息中 |
+| 文章 | waves.js 和 reading.js。代码块按需加载高亮 CSS，开启数学的笔记加载 Fluid events 和 MathJax，启用评论的文章按需加载 Giscus |
+| 辅助页 | 可复用 Fluid 生成的列表。无需粒子或阅读脚本 |
+
+新版页面不再引用原横幅、Bootstrap、jQuery、Iconfont、Tocbot 或 Fancybox。静态图标与分享图作为文件入库，日常构建无绘图库依赖。旧资源的测量见下方历史记录。
+
 ## 构建依赖与浏览器资源（2026-10-07）
 
 Hexo、EJS/Marked/Stylus renderer、各 generator 和校验用 htmlparser2/linkedom 运行在 Mac 或 CI，不作为浏览器脚本加载。Fluid 的主题源码也只参与构建；下表是从当前生成 HTML 的 stylesheet/script 引用核对的浏览器资源，不能用 npm 依赖数量代替网络请求数。

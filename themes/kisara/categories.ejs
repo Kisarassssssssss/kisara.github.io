@@ -1,0 +1,10 @@
+<% page.layout = 'categories'; page.title = '分类' %>
+<div class="topic-list">
+  <% for (const category of site.categories.toArray()) { %>
+    <a href="<%= url_for(category.path) %>"><%= category.name %><small><%= category.length %> 篇</small></a>
+  <% } %>
+  <% if (!site.categories.length) { %>
+    <a href="/tags/">按标签浏览 <%- partial('icon', {name:'right'}) %></a>
+    <a href="/series/">按学习系列浏览 <%- partial('icon', {name:'right'}) %></a>
+  <% } %>
+</div>

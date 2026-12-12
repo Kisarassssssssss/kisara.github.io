@@ -1,0 +1,69 @@
+<% const round = value => +value.toFixed(2) %>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 238" preserveAspectRatio="xMidYMid slice">
+  <% if (index === 0) { %>
+    <defs>
+      <linearGradient id="sky" x1=".1" x2=".8" y2="1">
+        <stop stop-color="#061c60"/><stop offset=".46" stop-color="#0642aa"/><stop offset="1" stop-color="#659fff"/>
+      </linearGradient>
+      <radialGradient id="orb" cx="30%" cy="23%" r="78%">
+        <stop stop-color="white"/><stop offset=".17" stop-color="#c9f6ff"/><stop offset=".38" stop-color="#6fc5ff"/>
+        <stop offset=".73" stop-color="#1357cd"/><stop offset=".91" stop-color="#042575"/><stop offset="1" stop-color="#226ae0"/>
+      </radialGradient>
+      <radialGradient id="glow">
+        <stop stop-color="#9beaff"/><stop offset=".5" stop-color="#419aff" stop-opacity=".48"/><stop offset="1" stop-color="#2358ee" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="trail" x2="1" y1="0" y2="0">
+        <stop stop-color="#fff" stop-opacity=".05"/><stop offset=".36" stop-color="#e2fbff"/><stop offset=".78" stop-color="#81e0ff"/><stop offset="1" stop-color="#bde3ff" stop-opacity=".2"/>
+      </linearGradient>
+    </defs>
+    <rect width="440" height="238" fill="url(#sky)"/>
+    <circle cx="243" cy="83" r="182" fill="url(#glow)"/>
+    <% for (let i=1;i<165;i++) { %>
+      <circle cx="<%= (i*163)%441 %>" cy="<%= (i*i*67)%239 %>" r="<%= i%6===0?1.1:.5 %>" fill="#c6f6ff" opacity="<%= round(.1+.085*(i%7)) %>"/>
+    <% } %>
+    <g transform="translate(234 123) rotate(-25)" stroke="url(#trail)" fill="none">
+      <% for (const radius of [112,148,192,244,300,365]) { %>
+        <ellipse rx="<%= radius %>" ry="<%= round(radius*.34) %>" stroke-width="<%= radius===192 ? 1.4 : .75 %>"/>
+      <% } %>
+      <circle r="62" stroke="none" fill="url(#orb)"/>
+      <path d="M-112 0a112 38 0 0 0 224 0 M-148 0a148 50 0 0 0 296 0" stroke="#ccf7ff" stroke-width="1.1"/>
+      <circle cx="-139" cy="17" r="11" fill="url(#orb)" stroke="none"/>
+      <circle cx="148" cy="0" r="6" fill="url(#orb)" stroke="none"/>
+      <circle cx="102" cy="-55" r="3.5" fill="#fff" stroke="#ccefff"/>
+    </g>
+  <% } else if (index === 1) { %>
+    <defs>
+      <linearGradient id="silk" x1="0" x2=".95" y1="0" y2=".6">
+        <stop stop-color="#bacdff"/><stop offset=".54" stop-color="#ecf3ff"/><stop offset="1" stop-color="#9ebaff"/>
+      </linearGradient>
+      <linearGradient id="thread" x2="1" y1=".35" y2=".65">
+        <stop stop-color="#4065fe"/><stop offset=".4" stop-color="#092ac4"/><stop offset=".75" stop-color="#557bfa"/><stop offset="1" stop-color="#338dff"/>
+      </linearGradient>
+    </defs>
+    <rect width="440" height="238" fill="url(#silk)"/>
+    <g fill="none" stroke="url(#thread)" stroke-width="1" transform="rotate(-13 220 119)">
+      <% for (let i=0; i<82;i++) {
+        const t=i/81;
+        const h=124*Math.sin(2.9*t-.45);
+        const end=167*Math.cos(3.4*t-.8);
+      %>
+        <path d="M-90 <%= round(145+end) %> C 45 <%= round(160-end*1.4) %> 156 <%= round(-95+h) %> 235 <%= round(125+Math.sin(5*t)*72) %> S 380 <%= round(252-end*2) %> 550 <%= round(20+h) %>" opacity="<%= round(.34+.38*t) %>"/>
+      <% } %>
+    </g>
+  <% } else { %>
+    <defs>
+      <linearGradient id="sea" x2=".96" y1=".88" y2="0">
+        <stop stop-color="#055489"/><stop offset=".52" stop-color="#148dc1"/><stop offset="1" stop-color="#5adeef"/>
+      </linearGradient>
+      <linearGradient id="stream" x1=".24" x2=".85" y1=".04" y2=".97">
+        <stop stop-color="#ebffff"/><stop offset=".48" stop-color="#77f4ff"/><stop offset="1" stop-color="#fff" stop-opacity=".15"/>
+      </linearGradient>
+    </defs>
+    <rect width="440" height="238" fill="url(#sea)"/>
+    <g transform="translate(230 121) rotate(-24) scale(1 .76)" fill="none">
+      <% for (let i = 0; i < 68; i++) { %>
+        <path d="M30 0Q30 48 83 69T200 30Q270 -39 226 -238" transform="rotate(<%= (i*360/68).toFixed(2) %>)" stroke="url(#stream)" stroke-width="1" stroke-dasharray="<%= i%4===0 ? '2 3' : 'none' %>" opacity="<%= i%4===0 ? .8 : .55 %>"/>
+      <% } %>
+    </g>
+  <% } %>
+</svg>

@@ -47,15 +47,19 @@ npm run publish:site -- --apply --message "新增数学笔记"
 | --- | --- |
 | 学习系列导航 | `source/series/index.md`、`_config.fluid.yml` |
 | 标题、域名、时区、文章链接 | `_config.yml` |
-| 菜单、横幅、公式、Giscus | `_config.fluid.yml`，只写个人覆盖 |
-| 液态玻璃、手机和深色样式 | `source/css/custom.css` |
-| 背景和图标 | `source/img/` |
+| 菜单、标语、图标、公式、Giscus | `_config.fluid.yml` |
+| 页面结构和首页插图 | `themes/kisara/*.ejs`、`scripts/website-layout.js` |
+| 排版、玻璃导航、手机和深色样式 | `source/css/custom.css` |
+| 粒子波、导航与搜索、目录与阅读进度 | `source/js/waves.js`、`site.js`、`reading.js` |
+| 品牌图标、分享图和静态波形 | `source/img/kisara*`、`source/img/wave-rest.svg` |
 | 草稿、笔记模板与图片入口 | `tools/writing.mjs`、`scaffolds/`、`tools/templates/note.md` |
 | 上线后的独立巡检 | `.github/workflows/health.yml`、`tools/check-health.mjs` |
 | 自动检查/发布 | `.github/workflows/pages.yml` |
 | 原文章路径保护 | `docs/maintenance/baseline.json` |
 
-Fluid 固定为 npm 依赖；不修改 `node_modules`。个人样式基于渐进增强 CSS：玻璃导航、卡片、搜索和手机浮层，正文接近实色；支持深色、减少动态与减少透明度，无 backdrop-filter 时使用实色。参考 [Apple 材质指南](https://developer.apple.com/design/human-interface-guidelines/materials)，通过网页 CSS 实现相近风格。
+首页按日期展示文章，前三篇自动配图。建议在文章开头的 `description` 填一句摘要。要把文章纳入学习系列，在 `source/series/index.md` 的相应二级标题下补一条链接，首页会更新篇数和跳转位置。数学笔记要设 `math: true`。在 Mac 上可按 ⌘K 搜索，用方向键选文章，按回车打开。
+
+Hexo 构建时加载本站模板和固定版本的 Fluid，安装依赖后无需再改主题文件。浏览器直接绘制首页粒子，文章页只在滚动时更新标题旁的波纹。第一次访问以蓝白浅色为主，手动切换深色会记住选择。系统开启减少动态效果时显示静态画面。模板或构建脚本改动后，重启本地预览再检查。详见[主题维护](docs/maintenance/theme-diff.md)和[改版验收](docs/maintenance/visual-acceptance.md)。
 
 2026-10-04 按个人维护取舍取消 Memos：菜单、页面、脚本和相关巡检项已移除，旧 `/memos/` 地址进入网站 404 页面。取消记录见 [维护记录](docs/maintenance/memos.md)。
 
@@ -83,4 +87,4 @@ Actions 的 **Website health** 每天北京时间 11:17 巡检，也支持手动
 
 第二阶段的完成项与待办见 [维护计划](docs/superpowers/plans/2026-10-03-website-maintenance-phase2-plan.md)。当前依赖审计及上游未修复问题见 [依赖状态](docs/maintenance/dependencies.md)。
 
-第三阶段已交付 Mac统一发布入口、RSS/SEO与系列导航；性能测量发现预载候选没有稳定收益，已撤销，详细条件与结果见 [性能记录](docs/maintenance/performance.md)。剩余视觉验收以 [第三阶段清单](docs/superpowers/plans/2026-10-04-website-phase3-plan.md) 的实际状态为准。
+本次改版的范围和检查清单见[粒子首页与阅读布局](docs/superpowers/plans/2026-12-12-particle-redesign.md)。10 月旧横幅的性能对照保留在[历史测量记录](docs/maintenance/performance.md)。

@@ -1,5 +1,21 @@
 # Fluid 迁移记录
 
+## 当前结构（2026-12-12）
+
+首页、文章和全站外框由 [Kisara 模板](../../themes/kisara/) 控制。[注册脚本](../../scripts/website-layout.js) 在 Hexo 生成前通过 [setView](https://hexo.io/api/themes) 注册 EJS。配置里的主题仍是 `fluid`，保持版本锁定，不编辑安装目录。重装后执行 `npm run verify` 即可生成同一结构。
+
+| 改动目标 | 入口和复查点 |
+| --- | --- |
+| 全站导航与外观 | `layout.ejs`、`css.ejs`、`icon.ejs` 和 `source/js/site.js`。保留 Fluid 的页面元信息、颜色状态和搜索索引。复查深色记忆、手机菜单、⌘K 和 Escape |
+| 首页与系列 | `index.ejs` 展示最新三篇和其他文章，使用原分页。构建时 `illustration.ejs` 输出三张独立 SVG。系列来源为 `source/series/index.md` |
+| 粒子波 | `wave.ejs`、`source/js/waves.js`、`source/img/wave-rest.svg`。检查暂停、离屏停止、系统减少动态、窄屏和静态回退 |
+| 正文 | `post.ejs`、`source/js/reading.js`。目录直接使用正文标题 ID。检查长公式、打印、图片查看、代码复制、相邻文章与 Giscus |
+| 升级 Fluid | 复查上游 head、颜色脚本、数学和评论模板、归档列表与分页。变更后重新验证首页、系列、标签、分类、友链、404 和文章预览 |
+
+自有 CSS 与三个浏览器脚本的查询参数取自文件内容。正常发布不需要手动改版本或清缓存。图标和分享封面作为固定资产入库。历史记录中的旧横幅、旧导航类名和资源清单适用于 10 月的版本。
+
+## 初次迁移
+
 旧目录标注 1.9.8，但与官方 v1.9.8 有 13 个文本差异。迁移采用固定 npm `hexo-theme-fluid@1.9.9`，个人配置与图片迁到根配置/source。对照官方包逐项处理：
 
 | 旧文件 | 差异与处理 |
@@ -22,7 +38,7 @@
 
 根主题配置从一千余行缩为个人差异。保留全文章 MathJax、Giscus pathname 映射、现有导航、栏目和横幅；删除未用评论系统与 CDN 覆盖。上游默认值见 npm 包配置及 [Fluid 文档](https://hexo.fluid-dev.com/docs/guide/)。
 
-## 当前责任边界（2026-10-07）
+## 历史责任边界（2026-10-07）
 
 上文为迁移时的状态；资源加载的后续调整以 [架构优化清单](../superpowers/plans/2026-10-07-website-architecture-roadmap.md) 和 [性能记录](performance.md) 为准。
 
