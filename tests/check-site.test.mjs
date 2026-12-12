@@ -31,6 +31,28 @@ test('accepts actual rendered routes and encoded Chinese links', t => {
   assert.deepEqual(checkSite(f).errors, []);
 });
 
+test('home must lead to an actual post, even if archives still work', t => {
+  const f = discoveryFixture(t);
+  f.write('archives/index.html', '<a href="/笔记/">笔记</a>');
+  const home = readFileSync(join(f.publicDir, 'index.html'), 'utf8');
+  f.write('index.html', home.replace('/%E7%AC%94%E8%AE%B0/', '/archives/'));
+  assert.match(checkSite(f).errors.join('\n'), /首页.*文章入口/);
+});
+
+test('a contents link must reach its own article heading, not another page element', t => {
+  const f = discoveryFixture(t);
+  const meta = readFileSync(join(f.publicDir, '笔记/index.html'), 'utf8');
+  const render = hash => f.write('笔记/index.html', meta +
+    '<nav data-contents><a href="#' + hash + '">公式</a></nav>' +
+    '<article><h2 id="公式">公式</h2></article><footer id="footer"></footer>');
+  render(encodeURIComponent('公式'));
+  assert.deepEqual(checkSite(f).errors, []);
+  for (const invalid of ['footer', 'unknown', '%zz', '']) {
+    render(invalid);
+    assert.match(checkSite(f).errors.join('\n'), /笔记.*目录锚点/);
+  }
+});
+
 test('reports a missing original article route', t => {
   const f = fixture(t);
   f.baseline.articlePaths.push('/旧文章/');
@@ -202,7 +224,7 @@ function discoveryFixture(t) {
   f.baseline.discovery={feed:'/rss.xml',sitemap:'/sitemap.xml',robots:'/robots.txt',socialImage:'/img/eva.jpg'};
   f.write('img/eva.jpg','image');
   const page=url=>'<meta property="og:title" content="笔记"><meta property="og:url" content="'+url+'"><meta name="description" content="学习笔记"><link rel="canonical" href="'+url+'"><meta property="og:image" content="https://www.kisara.com.cn/img/eva.jpg">';
-  f.write('index.html',page('https://www.kisara.com.cn/'));
+  f.write('index.html',page('https://www.kisara.com.cn/') + '<main><a href="/%E7%AC%94%E8%AE%B0/">笔记</a></main>');
   f.write('笔记/index.html',page('https://www.kisara.com.cn/%E7%AC%94%E8%AE%B0/'));
   f.write('rss.xml','<?xml version="1.0"?><rss version="2.0"><channel><title>Kisara</title><link>https://www.kisara.com.cn/</link><item><title>笔记</title><link>https://www.kisara.com.cn/笔记/</link></item></channel></rss>');
   f.write('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://www.kisara.com.cn/</loc></url><url><loc>https://www.kisara.com.cn/笔记/</loc></url></urlset>');

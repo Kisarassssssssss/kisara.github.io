@@ -1,50 +1,35 @@
 # 只覆盖个人需求；默认值来自固定的 hexo-theme-fluid 1.9.9。
 # 个人资产放在 source，避免编辑 node_modules。
-favicon: /img/fluid0.png
-apple_touch_icon: /img/fluid0.png
+favicon: /img/kisara.svg
+apple_touch_icon: /img/kisara-touch-76.png
+custom_head: |
+  <link rel="apple-touch-icon" sizes="180x180" href="/img/kisara-touch.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Kisara 与蓝色粒子波，Wir Werden Wissen">
 dark_mode:
   enable: true
-  default: auto
+  default: light
 color:
-  body_bg_color: '#eef1f6'
-  body_bg_color_dark: '#111722'
-  navbar_text_color: '#243346'
-  navbar_text_color_dark: '#e7edf6'
-  link_hover_color: '#4168a2'
-custom_js: []
+  navbar_bg_color: '#f8fbff'
 custom_css:
   - /css/custom.css
-custom_html: ''
 navbar:
   blog_title: Kisara
   menu:
-    - key: home
-      link: /
-      icon: iconfont icon-home-fill
-    - key: archive
-      link: /archives/
-      icon: iconfont icon-archive-fill
-    - key: tag
-      link: /tags/
-      icon: iconfont icon-tags-fill
-    - name: 系列
-      link: /series/
+    - { key: home, name: 首页, link: / }
+    - { key: archive, name: 归档, link: /archives/ }
+    - { key: series, name: 系列, link: /series/ }
+    - { key: tag, name: 标签, link: /tags/ }
 canonical:
   enable: true
 open_graph:
   enable: true
-  image: https://www.kisara.com.cn/img/eva.jpg
-footer:
-  content: |
-    <span>Copyright © 2026 Kisara174</span>
-    <a href="/rss.xml" aria-label="RSS 订阅">RSS</a>
-    <a href="https://github.com/kisara174/Kisara" rel="nofollow noopener"><span>Kisara's git</span></a>
+  image: https://www.kisara.com.cn/img/kisara-share.png
 index:
-  banner_img: /img/eva.webp
   slogan:
     text: Wir Werden Wissen
 post:
-  banner_img: /img/eva.webp
   math:
     enable: true
     specific: true
@@ -64,32 +49,20 @@ giscus:
   emit-metadata: 0
   input-position: top
   lang: zh-CN
-archive:
-  banner_img: /img/eva.webp
-category:
-  banner_img: /img/eva.webp
-tag:
-  banner_img: /img/eva.webp
-page:
-  banner_img: /img/eva.webp
-page404:
-  banner_img: /img/eva.webp
 links:
-  banner_img: /img/eva.webp
   items:
     - title: Fluid Blog
       intro: 主题博客
       link: https://hexo.fluid-dev.com/
-      avatar: /img/fluid0.png
     - title: Fluid Docs
       intro: 主题使用指南
       link: https://hexo.fluid-dev.com/docs/
-      avatar: /img/fluid0.png
     - title: Fluid Repo
       intro: 主题 GitHub 仓库
       link: https://github.com/fluid-dev/hexo-theme-fluid
-      avatar: /img/fluid0.png
 fun_features:
+  progressbar:
+    enable: false
   typing:
     enable: false
 search:

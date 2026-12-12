@@ -1,0 +1,8 @@
+<div class="wave-scene <%= compact ? 'wave-small' : '' %>" data-wave aria-hidden="true">
+  <canvas></canvas>
+</div>
+<% if (!compact) { %>
+  <button class="wave-controls icon-button" data-wave-toggle aria-label="暂停粒子动画" hidden>
+    <%- partial('icon', { name: 'pause' }) %><%- partial('icon', { name: 'play' }) %>
+  </button>
+<% } %>

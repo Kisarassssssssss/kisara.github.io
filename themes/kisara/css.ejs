@@ -1,0 +1,7 @@
+<% if (is_post() && theme.code.highlight.enable && /<pre[\s>]/i.test(page.content)) { %>
+  <link id="highlight-css" href="<%= url_for('/css/highlight.css') %>" rel="stylesheet">
+  <link id="highlight-css-dark" href="<%= url_for('/css/highlight-dark.css') %>" rel="stylesheet" disabled>
+<% } %>
+<% for (const path of theme.custom_css) { %>
+  <link rel="stylesheet" href="<%= site_asset(path) %>">
+<% } %>

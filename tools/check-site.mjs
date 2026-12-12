@@ -137,6 +137,26 @@ export function checkSite({ publicDir, manifest, baseline }) {
       if (!validFile(target)) continue;
       const file = relative(publicDir, target).replaceAll('\\', '/');
       const doc = new DOMParser().parseFromString(readFileSync(target, 'utf8'), 'text/html');
+      if (file === 'index.html' && routes.size) {
+        const hasPost = [...doc.querySelectorAll('main a[href]')].some(link => {
+          try {
+            return routes.has(normalize(new URL(link.getAttribute('href'), site).href));
+          } catch {
+            return false;
+          }
+        });
+        if (!hasPost) fail(file, '首页缺少有效的文章入口');
+      }
+      for (const link of doc.querySelectorAll('[data-contents] a')) {
+        const href = link.getAttribute('href') || '';
+        let heading;
+        try {
+          if (href.startsWith('#')) heading = doc.getElementById(decodeURIComponent(href.slice(1)));
+        } catch { /* Malformed escapes cannot point to a heading. */ }
+        if (!heading?.matches('article :is(h1,h2,h3,h4,h5,h6)') || !heading.id || !heading.textContent.trim()) {
+          fail(file, '目录锚点未指向正文标题 ' + href);
+        }
+      }
       const descriptions = [...doc.querySelectorAll('meta[name="description"]')];
       if (descriptions.length !== 1 || !descriptions[0].getAttribute('content')?.trim()) fail(file, 'description 必须存在且非空');
       const canonicals = [...doc.querySelectorAll('link[rel="canonical"]')];

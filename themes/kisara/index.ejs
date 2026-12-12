@@ -1,0 +1,76 @@
+<% const first = page.current === 1
+const posts = page.posts.toArray()
+const featured = first ? posts.slice(0, 3) : []
+const remaining = posts.slice(featured.length)
+const series = first ? learning_series() : []
+const summaries = post => strip_html(post.description || post.excerpt || (!post.encrypt && post.content) || '').trim().slice(0, 160)
+%>
+<% if (first) { %>
+  <section class="hero" aria-labelledby="home-title">
+    <%- partial('wave', {compact: false}) %>
+    <div class="hero-type">
+      <h1 id="home-title"><%= config.author %></h1>
+      <p lang="de"><%= theme.index.slogan.text %></p>
+    </div>
+    <a href="#latest" class="descend" aria-label="向下浏览最新文章">
+      <%- partial('icon', { name: 'down' }) %>
+    </a>
+  </section>
+  <section id="latest" class="wrap latest" aria-labelledby="latest-title">
+    <div class="section-head">
+      <h2 id="latest-title">最新文章</h2>
+      <a href="/archives/">全部文章 <%- partial('icon', { name: 'right' }) %></a>
+    </div>
+    <div class="features">
+      <% featured.forEach((post, index) => { %>
+        <article class="feature">
+          <a href="<%= url_for(post.path) %>" aria-labelledby="post-<%= index %>">
+            <div class="cover">
+              <div class="drawing <%= ['orbit', 'harmonics', 'field'][index] %>" aria-hidden="true"></div>
+              <% if (post.tags.length) { %>
+                <span class="subject"><%= post.tags.first().name %></span>
+              <% } %>
+            </div>
+            <div class="feature-body">
+              <div class="meta">
+                <time datetime="<%= date(post.date,'YYYY-MM-DD') %>"><%= date(post.date, 'YYYY.MM.DD') %></time>
+                <span><%= reading_time(post) %> 分钟阅读</span>
+              </div>
+              <h3 id="post-<%= index %>"><%= post.title %></h3>
+              <p><%= summaries(post) %></p>
+            </div>
+          </a>
+        </article>
+      <% }) %>
+    </div>
+  </section>
+  <% if (series.length) { %>
+    <section class="wrap series-preview" aria-labelledby="series-title">
+      <div class="section-head">
+        <h2 id="series-title">学习系列</h2>
+        <a href="/series/">浏览系列 <%- partial('icon', {name:'right'}) %></a>
+      </div>
+      <div class="topic-list">
+        <% for (const group of series) { %>
+          <a href="<%= group.url %>">
+            <span><%= group.title %></span><small><%= group.count %> 篇</small>
+            <%- partial('icon', { name:'chevron' }) %>
+          </a>
+        <% } %>
+      </div>
+    </section>
+  <% } %>
+<% } %>
+<% if (remaining.length) { %>
+  <section class="<%= first ? 'wrap earlier' : 'earlier' %>" aria-label="更多文章">
+    <% if (first) { %><h2>更多文章</h2><% } %>
+    <% for (const post of remaining) { %>
+      <a class="note-row" href="<%= url_for(post.path) %>">
+        <time datetime="<%= date(post.date, 'YYYY-MM-DD') %>"><%= date(post.date, 'YYYY.MM.DD') %></time>
+        <span><%= post.title %></span>
+        <%- partial('icon', {name:'right'}) %>
+      </a>
+    <% } %>
+  </section>
+<% } %>
+<%- partial('_partials/paginator') %>

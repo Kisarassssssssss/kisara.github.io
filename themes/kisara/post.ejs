@@ -1,0 +1,66 @@
+<%
+const sections = theme.post.toc.enable && page.toc !== false ? reading_sections(page.content) : []
+const prev = prev_post(page)
+const next = next_post(page)
+const license = typeof page.copyright === 'string' ? page.copyright : page.license || theme.post.copyright.license
+%>
+<article class="paper">
+  <header class="paper-head">
+    <%- partial('wave', {compact: true}) %>
+    <div class="wrap">
+      <div class="crumbs">
+        <a href="/archives/">文章</a>
+        <% for (const tag of page.tags.toArray()) { %>
+          <%- partial('icon', {name:'chevron'}) %><a href="<%= url_for(tag.path) %>"><%= tag.name %></a>
+        <% } %>
+      </div>
+      <h1><%= page.title %></h1>
+      <div class="meta">
+        <time datetime="<%= date(page.date,'YYYY-MM-DD') %>"><%= date(page.date,'YYYY 年 M 月 D 日') %></time>
+        <span><%- partial('icon', {name:'clock'}) %>约 <%= reading_time(page) %> 分钟</span>
+        <span><%= wordcount(page) %> 字</span>
+      </div>
+    </div>
+  </header>
+  <div class="wrap reading-grid" id="board">
+    <% if (sections.length) { %>
+      <aside class="outline">
+        <details>
+          <summary><%- partial('icon', {name:'list'}) %>文章目录 <%- partial('icon', {name:'chevron'}) %></summary>
+          <nav data-contents aria-label="文章目录" class="tex2jax_ignore">
+            <% for (const item of sections) { %>
+              <a class="<%= item.sub ? 'subsection' : '' %>" href="#<%= encodeURIComponent(item.id) %>"><%= item.title %></a>
+            <% } %>
+          </nav>
+        </details>
+      </aside>
+    <% } %>
+    <div class="reading-column">
+      <div class="markdown-body"><%- page.content %></div>
+      <footer class="paper-foot">
+        <div class="byline">
+          <strong><%= page.author || config.author %></strong>
+          <% if (compare_date(page.date, page.updated)) { %>
+            <span>更新于 <%= date(page.updated, 'YYYY.MM.DD') %></span>
+          <% } %>
+          <% if (theme.post.copyright.enable && page.copyright !== false && license) { %>
+            <a href="https://creativecommons.org/licenses/<%= license.toLowerCase() %>/4.0/" rel="license">CC <%= license %> 4.0</a>
+          <% } %>
+        </div>
+        <% if (theme.post.prev_next.enable && !page.hide) { %>
+          <nav class="next-articles" aria-label="相邻文章">
+            <% if (prev) { %><a href="<%= url_for(prev.path) %>" rel="prev"><small>上一篇</small><%= prev.title %></a><% } %>
+            <% if (next) { %><a href="<%= url_for(next.path) %>" rel="next"><small>下一篇</small><%= next.title %></a><% } %>
+          </nav>
+        <% } %>
+      </footer>
+      <%- inject_point('postComments') %>
+    </div>
+  </div>
+</article>
+<% if (theme.post.math.enable && (!theme.post.math.specific || page.math)) { %>
+  <%# Typeset the entire note so links and printing do not depend on scroll.
+      Override only the MathJax partial. Images and Giscus stay lazy. %>
+  <% import_js(theme.static_prefix.internal_js, 'events.js') %>
+  <%- partial('_partials/plugins/math', { theme: { ...theme, lazyload: { ...theme.lazyload, enable: false } } }) %>
+<% } %>
